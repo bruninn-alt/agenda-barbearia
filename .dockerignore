@@ -1,0 +1,11 @@
+node_modules
+.next
+.dados
+.env*
+backups
+referencias
+docs
+relatorios
+tests
+studio
+*.tsbuildinfo
