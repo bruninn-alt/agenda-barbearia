@@ -1,0 +1,2 @@
+'use client';
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) { return <main id="conteudo" className="folha folha-estreita"><p className="olho">Serviço indisponível</p><h1>Não conseguimos abrir agora</h1><p>Seu horário marcado continua valendo. Tente de novo em instantes ou ligue para a barbearia: <a href="tel:+5511900000000">(11) 90000-0000</a>.</p><p className="acoes"><button type="button" className="bt bt-azul" onClick={reset}>Tentar de novo</button></p></main>; }

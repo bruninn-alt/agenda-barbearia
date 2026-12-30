@@ -1,0 +1,56 @@
+/* Movimento da página inicial. Tudo depende de html[data-movimento=animado]; sem ele, a página fica parada e completa.
+   As revelações usam a linha do tempo da rolagem. Navegador sem esse recurso mostra o conteúdo direto, sem nada escondido. */
+
+/* ---------- Bolinha que acompanha o cursor ---------- */
+.bolinha { position: fixed; left: 0; top: 0; z-index: 80; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 160ms; } .bolinha[data-visivel] { opacity: 1; }
+.bolinha i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--vermelho); box-shadow: 0 0 0 1.5px var(--papel-cor); transition: scale 220ms var(--saida), background-color 220ms; } .bolinha[data-quente] i { scale: 1.6; background: var(--azul); }
+@media (hover: none) { .bolinha { display: none; } }
+
+/* ---------- 441 barbeado ---------- */
+.numero { --s: 1; --r: clamp(0, (var(--s) - .32) / .3, 1); position: relative; } html[data-movimento=animado] .numero { --s: 0; } .numero-tinta { position: relative; display: inline-block; } .numero-tinta i { display: inline-block; width: 0; height: 0; }
+.local { overflow-x: clip; overflow-y: visible; } .numero-espuma { position: absolute; inset: 0; } .numero-espuma canvas { position: absolute; max-width: none; clip-path: inset(0 0 0 calc(var(--borda, 0px) + var(--r) * var(--w, 0px))); }
+.numero-navalha { position: absolute; left: 0; top: 0; width: 1.2em; height: 1.2em; max-width: none; pointer-events: none; transform: translate(calc(var(--r) * var(--w, 0px) - .27em), calc(-.1em + sin(var(--r) * 1080deg) * .035em)) rotate(-4deg); opacity: min(var(--r) * 14, (1 - var(--r)) * 14); filter: drop-shadow(0 14px 16px rgb(0 0 0 / .25)); } html:not([data-movimento=animado]) .numero-navalha { display: none; }
+
+/* ---------- Letreiro corrido, puxado pela rolagem ---------- */
+.corrido { position: relative; z-index: 2; height: clamp(120px, 15vw, 210px); margin-block: calc(clamp(120px, 15vw, 210px) / -2); overflow-x: clip; overflow-y: visible; pointer-events: none; } .corrido > div { position: absolute; left: -6vw; width: max-content; min-width: 112vw; top: 50%; display: flex; align-items: center; white-space: nowrap; }
+.corrido > .corrido-poste { height: clamp(40px, 5vw, 70px); width: 190vw; margin-top: clamp(-35px, -2.5vw, -20px); rotate: 2.4deg; background: repeating-linear-gradient(118deg, var(--azul) 0 34px, var(--papel-cor) 34px 56px, var(--vermelho) 56px 90px, var(--papel-cor) 90px 112px); }
+.corrido-texto { gap: .5em; height: clamp(58px, 7vw, 100px); margin-top: clamp(-50px, -3.5vw, -29px); padding-inline: 1em; rotate: -2deg; background: var(--papel-cor); color: var(--texto); font-size: clamp(28px, 4vw, 58px); letter-spacing: -.045em; } .corrido-texto b { font-weight: 800; } .corrido-texto i { width: .26em; height: .26em; border-radius: 50%; background: var(--vermelho); } .corrido-texto i:nth-of-type(2n) { background: var(--azul); }
+
+.corrido + .etapas { padding-top: clamp(130px, 14vw, 220px); }
+
+/* ---------- Leitura da página: poste no topo ---------- */
+.leitura { position: fixed; inset: 0 0 auto; z-index: 41; height: 5px; overflow: hidden; pointer-events: none; display: none; } .leitura i { display: block; height: 100%; background: repeating-linear-gradient(118deg, var(--azul) 0 14px, var(--papel-cor) 14px 22px, var(--vermelho) 22px 36px, var(--papel-cor) 36px 44px); }
+
+/* ---------- Respostas ao ponteiro ---------- */
+.cabecalho nav a { position: relative; } .cabecalho nav a:hover { text-decoration: none; } .cabecalho nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 3px; background: linear-gradient(90deg, var(--azul) 33%, var(--papel-cor) 33% 66%, var(--vermelho) 66%); scale: 0 1; transform-origin: 100% 50%; transition: scale 280ms var(--saida); } html[data-cena=papel] .cabecalho:not([data-aberto]) nav a::after { background: linear-gradient(90deg, var(--azul) 50%, var(--vermelho) 50%); } .cabecalho nav a:is(:hover, :focus-visible)::after { scale: 1; transform-origin: 0 50%; }
+.descer span { display: inline-block; } .perguntas summary { transition: padding-left 260ms var(--saida); } .perguntas summary::after, .perguntas [open] summary::after { content: '+'; transition: rotate 300ms var(--saida); } .perguntas [open] summary::after { rotate: 225deg; }
+.cardapio li { position: relative; } .cardapio li::before { content: ''; position: absolute; left: 0; top: -2px; width: 100%; height: 3px; background: linear-gradient(90deg, var(--azul) 0 40%, var(--vermelho) 40% 60%, transparent); scale: 0 1; transform-origin: 0 50%; transition: scale 420ms var(--saida); } .cardapio li[data-ativo]::before { scale: 1; } .cardapio-nome, .cardapio-n { transition: font-weight 200ms var(--saida), translate 320ms var(--saida); }
+.galeria button { overflow: hidden; } .galeria img { transition: scale 620ms var(--saida); }
+html[data-movimento=animado] {
+  & .cardapio li[data-ativo] .cardapio-nome { translate: 10px 0; }
+  @media (hover: hover) { & .ferramentas img { rotate: -38deg; scale: .72; transition: opacity 220ms, transform 220ms var(--saida), rotate 520ms var(--saida), scale 520ms var(--saida); } & .ferramentas img[data-ativo] { rotate: 0deg; scale: 1; } & .galeria button:hover img { scale: 1.06; } & .perguntas summary:hover { padding-left: 14px; } & .cal-dias button:hover strong { translate: 0 -3px; } & .fita img { transition: filter 300ms; } }
+  & .cal-dias strong { transition: translate 220ms var(--saida); } & .descer span { animation: descer 1.5s var(--saida) 3; } & .ampliar[open] figure { animation: ampliar 420ms var(--saida); }
+  & .h1-leve, & .h1-forte { animation: subir 900ms var(--saida) backwards; } & .h1-forte { animation-delay: 90ms; } & .letreiro-acoes .bt { animation: subir-pouco 700ms var(--saida) backwards; }
+}
+@keyframes descer { 50% { translate: 0 8px; } } @keyframes ampliar { from { transform: scale(.9) rotate(-1.5deg); } } @keyframes subir { from { transform: translateY(.42em) rotate(2deg); } } @keyframes subir-pouco { from { transform: translateY(26px); } }
+.h1-leve, .h1-forte { transform-origin: 0 100%; }
+@supports (interpolate-size: allow-keywords) { html[data-movimento=animado] .perguntas { interpolate-size: allow-keywords; } html[data-movimento=animado] .perguntas details::details-content { height: 0; overflow: clip; transition: height 320ms var(--saida), content-visibility 320ms allow-discrete; } html[data-movimento=animado] .perguntas details[open]::details-content { height: auto; } }
+
+/* ---------- Revelações puxadas pela rolagem ---------- */
+@supports (animation-timeline: view()) {
+  /* Só depois da entrada: enquanto a cena roda, nenhuma destas linhas do tempo é calculada. */
+  html[data-movimento=animado][data-cena=papel] {
+    & .leitura { display: block; } & .leitura i { animation: leitura linear both; animation-timeline: scroll(root); }
+    & :is(.agenda-texto h2, .etapas-topo h2, .trabalhos-topo h2, .perguntas h2) { animation: navalhar linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; } & .rodape-acao p { animation: navalhar linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    & .agenda .calendario { animation: chegar linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; } & .local-dados { animation: chegar linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    & .paineis { view-timeline: --paineis; } & .painel { animation: porta linear both; animation-timeline: --paineis; animation-range: entry 0% entry 75%; } & .painel:nth-child(2) { animation-range: entry 10% entry 85%; } & .painel:nth-child(3) { animation-range: entry 20% entry 95%; } & .painel:nth-child(4) { animation-range: entry 30% entry 100%; } & .painel img { animation: recuar linear both; animation-timeline: --paineis; animation-range: entry 0% cover 60%; }
+    & .galeria li { animation: porta-baixa linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    & .ladrilhos { perspective: 700px; view-timeline: --ladrilhos; } & .ladrilhos i { animation: virar linear both; animation-timeline: --ladrilhos; animation-range: cover 4% cover 20%; } & .ladrilhos i:nth-child(4n+2) { animation-range: cover 9% cover 25%; } & .ladrilhos i:nth-child(4n+3) { animation-range: cover 14% cover 30%; } & .ladrilhos i:nth-child(4n) { animation-range: cover 19% cover 35%; }
+    & .corrido { view-timeline: --corrido; } & .corrido-texto { animation: correr-esq linear both; animation-timeline: --corrido; } & .corrido-poste { animation: correr-dir linear both; animation-timeline: --corrido; }
+    & .letreiro-final { view-timeline: --final; clip-path: inset(-.2em -1em 0); } & .letreiro-final i { animation: erguer linear both; animation-timeline: --final; animation-range: entry 0% entry 70%; } & .letreiro-final i:nth-child(2) { animation-range: entry 6% entry 76%; } & .letreiro-final i:nth-child(3) { animation-range: entry 12% entry 82%; } & .letreiro-final i:nth-child(4) { animation-range: entry 18% entry 86%; } & .letreiro-final i:nth-child(5) { animation-range: entry 24% entry 90%; } & .letreiro-final i:nth-child(6) { animation-range: entry 30% entry 94%; } & .letreiro-final i:nth-child(n+7) { animation-range: entry 36% entry 98%; }
+  }
+}
+.letreiro-final i { display: inline-block; font-style: normal; }
+@keyframes leitura { from { transform: translateX(-100%); } to { transform: none; } } @keyframes navalhar { from { clip-path: inset(-.1em 100% -.2em -.1em); transform: translateY(.35em); } to { clip-path: inset(-.1em -.1em -.2em -.1em); transform: none; } } @keyframes chegar { from { transform: translateY(90px); } to { transform: none; } }
+@keyframes porta { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } } @keyframes porta-baixa { from { clip-path: inset(0 0 72%); } to { clip-path: inset(0); } } @keyframes recuar { from { transform: scale(1.28); } to { transform: scale(1.001); } } @keyframes virar { from { transform: rotateX(-88deg); } to { transform: none; } }
+@keyframes correr-esq { from { transform: translateX(0); } to { transform: translateX(-46vw); } } @keyframes correr-dir { from { transform: translateX(-70vw); } to { transform: translateX(0); } } @keyframes erguer { from { transform: translateY(105%) rotate(9deg); } to { transform: none; } }
