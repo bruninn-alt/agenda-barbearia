@@ -1,0 +1,8 @@
+# Site e painel em endereços separados; o aplicativo decide o que cada um mostra. HTTPS automático. O Caddy descarta o X-Forwarded-For recebido e escreve o endereço real do visitante.
+{$DOMINIO}, {$DOMINIO_PAINEL} {
+	encode zstd gzip
+	reverse_proxy site:3000 {
+		# O canal ao vivo não pode ser guardado em memória.
+		flush_interval -1
+	}
+}

@@ -1,0 +1,53 @@
+# Produção em um servidor. Uso: docker compose -f compose.producao.yaml --env-file .env.producao up -d
+x-app: &app
+  image: agenda-barbearia:${VERSAO:?defina VERSAO}
+  restart: unless-stopped
+  environment: &ambiente
+    NODE_ENV: production
+    DATABASE_URL: postgresql://agenda:${SENHA_BANCO:?defina SENHA_BANCO}@banco:5432/agenda_barbearia
+    APP_URL: https://${DOMINIO:?defina DOMINIO}
+    PAINEL_URL: https://${DOMINIO_PAINEL:?defina DOMINIO_PAINEL}
+    AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET}
+    STORAGE_DIR: /dados/imagens
+    OWNER_2FA: required
+    TRUST_PROXY: "true"
+    MAIL_TRANSPORT: smtp
+    MAIL_FROM: ${MAIL_FROM:?defina MAIL_FROM}
+    SMTP_URL: ${SMTP_URL:?defina SMTP_URL}
+    WHATSAPP_TRANSPORT: cloud
+    WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-}
+    WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+    WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+    WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+    WHATSAPP_TEMPLATE_NAME: ${WHATSAPP_TEMPLATE_NAME:-}
+  volumes: ["imagens:/dados/imagens", "./backups:/app/backups"]
+  depends_on: { banco: { condition: service_healthy } }
+  read_only: true
+  tmpfs: ["/tmp", "/app/.next/cache"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+services:
+  banco:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: agenda, POSTGRES_PASSWORD: "${SENHA_BANCO}", POSTGRES_DB: agenda_barbearia }
+    volumes: ["banco:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U agenda -d agenda_barbearia"], interval: 5s, timeout: 3s, retries: 20 }
+  site:
+    <<: *app
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 15s, timeout: 5s, retries: 4, start_period: 20s }
+  lembretes:
+    <<: *app
+    command: ["node", "--import", "tsx", "worker/index.ts"]
+  porta:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { DOMINIO: "${DOMINIO}", DOMINIO_PAINEL: "${DOMINIO_PAINEL}" }
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "certificados:/data"]
+    depends_on: { site: { condition: service_healthy } }
+volumes:
+  banco:
+  imagens:
+  certificados:
